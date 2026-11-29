@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Bee Prepared design tokens
+   Raw values live on :root / [data-theme="dark"]; Tailwind utilities
+   (bg-wax, text-propolis, ...) point at them through @theme inline.
+   ------------------------------------------------------------------ */
+
+:root {
+  color-scheme: light;
+
+  /* core */
+  --wax: #fffcf2;          /* app background */
+  --comb: #fff1c9;         /* raised surfaces: cards, sheets */
+  --comb-strong: #fbe3a0;  /* pressed / selected surface, empty hex cells */
+  --line: #ead7a8;         /* hairlines, input borders at rest */
+  --honey: #f5b301;        /* primary fill */
+  --honey-deep: #d99a00;   /* honey shading, cell rims */
+  --propolis: #3b2410;     /* body text, text on honey */
+  --bark: #7a5a35;         /* secondary text */
+  --sting: #b3261e;        /* danger */
+  --on-sting: #ffffff;
+  --now: #c62828;          /* calendar "now" line */
+  --backdrop: #f3e4bd;     /* desktop area around the phone */
+  --bezel: #2a1a0b;        /* desktop phone frame */
+  --shadow: 59 36 16;      /* rgb of propolis, for shadows */
+
+  /* meadow: subject colors (tint for fills, ink for marks) */
+  --clover: #f6d3df;   --clover-ink: #b23a6b;
+  --lavender: #e2d9f6; --lavender-ink: #6a4fb3;
+  --sky: #cfe5f5;      --sky-ink: #2f6f9e;
+  --sage: #d5ebcf;     --sage-ink: #3f7a34;
+  --poppy: #f9d4c8;    --poppy-ink: #b1462a;
+  --apricot: #fbe0b8;  --apricot-ink: #9a5f10;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --wax: #1f150b;
+  --comb: #2e2013;
+  --comb-strong: #3f2d1a;
+  --line: #4d3922;
+  --honey: #ffc629;
+  --honey-deep: #e0a400;
+  --propolis: #fcefd4;
+  --bark: #c9b08a;
+  --sting: #ff8a80;
+  --on-sting: #2a0b08;
+  --now: #ff6b6b;
+  --backdrop: #120c06;
+  --bezel: #5a4329;
+  --shadow: 0 0 0;
+
+  --clover: #5a2e3d;   --clover-ink: #f39abd;
+  --lavender: #41355e; --lavender-ink: #bba8f0;
+  --sky: #23415a;      --sky-ink: #8cc4ec;
+  --sage: #2f4a2a;     --sage-ink: #9fd391;
+  --poppy: #5e2f22;    --poppy-ink: #f5a08a;
+  --apricot: #5a3e1c;  --apricot-ink: #f2bf73;
+}
+
+@theme inline {
+  --color-wax: var(--wax);
+  --color-comb: var(--comb);
+  --color-comb-strong: var(--comb-strong);
+  --color-line: var(--line);
+  --color-honey: var(--honey);
+  --color-honey-deep: var(--honey-deep);
+  --color-propolis: var(--propolis);
+  --color-bark: var(--bark);
+  --color-sting: var(--sting);
+  --color-on-sting: var(--on-sting);
+  --color-now: var(--now);
+  --color-backdrop: var(--backdrop);
+  /* honey always carries dark brown text, in both themes */
+  --color-on-honey: #3b2410;
+
+  --font-sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-brand: "Bagel Fat One", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+
+  /* type scale: 13 / 15 / 17 / 20 / 24 / 32 */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.45;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.3;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.1;
+
+  /* radius hierarchy: sheet > card > control; chips are full */
+  --radius-sheet: 28px;
+  --radius-card: 20px;
+  --radius-control: 14px;
+
+  --shadow-float: 0 10px 24px -8px rgb(var(--shadow) / 0.35), 0 2px 6px rgb(var(--shadow) / 0.18);
+  --shadow-sheet: 0 -12px 40px -12px rgb(var(--shadow) / 0.4);
+}
+
+/* ------------------------------------------------------------------ base */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--backdrop);
+  color: var(--propolis);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* one consistent focus ring: honey halo around a propolis line.
+   In the base layer so component utilities can opt out. */
+@layer base {
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--propolis);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--honey);
+  }
+}
+
+/* hide scrollbars inside the phone but keep scrolling */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Placeholder logo: replace with the final Bee Prepared mark -->
+  <path d="M32 3 57 17.5v29L32 61 7 46.5v-29Z" fill="#F5B301" stroke="#3B2410" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="35" rx="9" ry="12" fill="#3B2410"/>
+  <path d="M23.5 31h17M23 37h18" stroke="#F5B301" stroke-width="3"/>
+  <ellipse cx="24" cy="22" rx="7" ry="5" fill="#FFFCF2" stroke="#3B2410" stroke-width="2.5" transform="rotate(-25 24 22)"/>
+  <ellipse cx="40" cy="22" rx="7" ry="5" fill="#FFFCF2" stroke="#3B2410" stroke-width="2.5" transform="rotate(25 40 22)"/>
+</svg>
