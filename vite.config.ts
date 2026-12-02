@@ -11,6 +11,8 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // cache the whole app, images included, so an offline copy is complete
+      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'] },
       includeAssets: ['favicon.png', 'apple-touch-icon.png', 'logo.png'],
       manifest: {
         name: 'Bee Prepared',
