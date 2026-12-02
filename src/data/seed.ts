@@ -48,7 +48,17 @@ export function createSeed(now = new Date()): SeedData {
   const pastStart = addWeeks(pastEnd, -15)
 
   const semesters: Semester[] = [
-    { id: 'sem-cur', name: semesterName(addWeeks(curStart, 2)), start: iso(curStart), end: iso(curEnd) },
+    {
+      id: 'sem-cur',
+      name: semesterName(addWeeks(curStart, 2)),
+      start: iso(curStart),
+      end: iso(curEnd),
+      // next week is a break; the last weeks are the exam period
+      periods: [
+        { kind: 'break', start: iso(addWeeks(curStart, 11)), end: iso(addDays(addWeeks(curStart, 12), -1)) },
+        { kind: 'exam', start: iso(addWeeks(curStart, 14)), end: iso(curEnd) },
+      ],
+    },
     { id: 'sem-past', name: semesterName(addWeeks(pastStart, 2)), start: iso(pastStart), end: iso(pastEnd) },
   ]
 

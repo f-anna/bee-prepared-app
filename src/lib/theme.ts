@@ -19,4 +19,10 @@ export const meadow = {
   sage: { tint: 'bg-[var(--sage)]', ink: 'var(--sage-ink)' },
   poppy: { tint: 'bg-[var(--poppy)]', ink: 'var(--poppy-ink)' },
   apricot: { tint: 'bg-[var(--apricot)]', ink: 'var(--apricot-ink)' },
+  mint: { tint: 'bg-[var(--mint)]', ink: 'var(--mint-ink)' },
+  iris: { tint: 'bg-[var(--iris)]', ink: 'var(--iris-ink)' },
+  rose: { tint: 'bg-[var(--rose)]', ink: 'var(--rose-ink)' },
+  moss: { tint: 'bg-[var(--moss)]', ink: 'var(--moss-ink)' },
+  hazel: { tint: 'bg-[var(--hazel)]', ink: 'var(--hazel-ink)' },
+  stone: { tint: 'bg-[var(--stone)]', ink: 'var(--stone-ink)' },
 } as const

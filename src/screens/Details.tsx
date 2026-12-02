@@ -99,7 +99,7 @@ export function TaskDetail() {
         <SectionTitle>Notifications</SectionTitle>
         <div className="rounded-card bg-comb p-4">
           <div className="flex items-center gap-3">
-            <BellSimple size={22} className="shrink-0" aria-hidden />
+            <BellSimple size={22} weight="fill" className="shrink-0" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="text-base font-bold">Use default reminders</p>
               <p className="text-sm text-bark">{remindersLabel(defaults)}</p>

@@ -1,4 +1,4 @@
-import { ArrowCounterClockwise, CheckCircle, Fire, Pause, Play, Stop, Timer } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, CheckCircle, Fire, Pause, Play, Stop, Timer, X } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Bee } from '../components/focus/Bee'
@@ -18,16 +18,24 @@ const clock = (sec: number) => {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`
 }
 
+const MAX_MINUTES = 240
+
 /** Scroll-snap wheel picker, as in the wireframe. Arrow keys change the value too. */
 function DurationWheel({ value, onChange }: { value: number; onChange: (m: number) => void }) {
   const ref = useRef<HTMLDivElement>(null)
-  const idx = DURATIONS.indexOf(value)
+  // a custom length gets its own slot in the wheel
+  const options = useMemo(() => (DURATIONS.includes(value) ? DURATIONS : [...DURATIONS, value].sort((a, b) => a - b)), [value])
+  const idx = options.indexOf(value)
   const settling = useRef<number | undefined>(undefined)
+  const mounted = useRef(false)
 
+  // follow the value, also when it is set from outside (exact time)
   useEffect(() => {
-    ref.current?.scrollTo({ top: idx * ITEM })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    const el = ref.current
+    if (!el || Math.round(el.scrollTop / ITEM) === idx) return
+    el.scrollTo({ top: idx * ITEM, behavior: mounted.current ? 'smooth' : 'auto' })
+    mounted.current = true
+  }, [idx])
 
   const onScroll = () => {
     window.clearTimeout(settling.current)
@@ -35,14 +43,14 @@ function DurationWheel({ value, onChange }: { value: number; onChange: (m: numbe
       const el = ref.current
       if (!el) return
       const i = Math.round(el.scrollTop / ITEM)
-      const v = DURATIONS[Math.max(0, Math.min(DURATIONS.length - 1, i))]
+      const v = options[Math.max(0, Math.min(options.length - 1, i))]
       if (v !== value) onChange(v)
     }, 80)
   }
 
   const step = (d: number) => {
-    const i = Math.max(0, Math.min(DURATIONS.length - 1, idx + d))
-    onChange(DURATIONS[i])
+    const i = Math.max(0, Math.min(options.length - 1, idx + d))
+    onChange(options[i])
     ref.current?.scrollTo({ top: i * ITEM, behavior: 'smooth' })
   }
 
@@ -55,8 +63,8 @@ function DurationWheel({ value, onChange }: { value: number; onChange: (m: numbe
         role="spinbutton"
         tabIndex={0}
         aria-label="Focus length"
-        aria-valuemin={DURATIONS[0]}
-        aria-valuemax={DURATIONS[DURATIONS.length - 1]}
+        aria-valuemin={options[0]}
+        aria-valuemax={options[options.length - 1]}
         aria-valuenow={value}
         aria-valuetext={formatMinutes(value)}
         onKeyDown={(e) => {
@@ -72,14 +80,14 @@ function DurationWheel({ value, onChange }: { value: number; onChange: (m: numbe
         className="no-scrollbar relative h-[156px] snap-y snap-mandatory overflow-y-auto rounded-control [mask-image:linear-gradient(transparent,#000_30%,#000_70%,transparent)]"
       >
         <div style={{ height: ITEM }} />
-        {DURATIONS.map((m) => (
+        {options.map((m) => (
           <button
             key={m}
             type="button"
             tabIndex={-1}
             onClick={() => {
               onChange(m)
-              ref.current?.scrollTo({ top: DURATIONS.indexOf(m) * ITEM, behavior: 'smooth' })
+              ref.current?.scrollTo({ top: options.indexOf(m) * ITEM, behavior: 'smooth' })
             }}
             className={cx(
               'flex w-full snap-center items-center justify-center font-brand tabular transition-colors',
@@ -93,6 +101,62 @@ function DurationWheel({ value, onChange }: { value: number; onChange: (m: numbe
         <div style={{ height: ITEM }} />
       </div>
     </div>
+  )
+}
+
+/** Type an exact focus length, for lengths the wheel doesn't offer. */
+function ExactTime({ value, onSet }: { value: number; onSet: (m: number) => void }) {
+  const [open, setOpen] = useState(false)
+  const [h, setH] = useState(String(Math.floor(value / 60)))
+  const [m, setM] = useState(String(value % 60))
+  const total = (Number(h) || 0) * 60 + (Number(m) || 0)
+  const error = total < 1 ? 'Set at least 1 minute.' : total > MAX_MINUTES ? `At most ${MAX_MINUTES / 60} hours.` : undefined
+
+  if (!open)
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setH(String(Math.floor(value / 60)))
+          setM(String(value % 60))
+          setOpen(true)
+        }}
+        className="mx-auto mt-1 flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-bold text-propolis underline underline-offset-4 hover:bg-comb-strong"
+      >
+        <Timer size={18} aria-hidden /> Set exact time
+      </button>
+    )
+
+  const field = 'h-11 w-16 rounded-lg border-2 border-line bg-wax text-center text-lg font-bold tabular outline-none focus:border-propolis'
+  return (
+    <form
+      className="mt-2 rounded-control bg-wax/60 p-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (error) return
+        onSet(total)
+        setOpen(false)
+      }}
+      noValidate
+    >
+      <div className="flex items-center justify-center gap-2">
+        <label className="flex items-center gap-1.5 text-base text-bark">
+          <input className={field} type="number" inputMode="numeric" min={0} max={4} value={h} onChange={(e) => setH(e.target.value)} aria-label="Hours" />
+          h
+        </label>
+        <label className="flex items-center gap-1.5 text-base text-bark">
+          <input className={field} type="number" inputMode="numeric" min={0} max={59} value={m} onChange={(e) => setM(e.target.value)} aria-label="Minutes" autoFocus />
+          min
+        </label>
+        <Button type="submit" className="ml-1 !min-h-11 px-4" disabled={!!error}>
+          Set
+        </Button>
+        <IconButton label="Cancel" onClick={() => setOpen(false)}>
+          <X size={18} />
+        </IconButton>
+      </div>
+      {error && total > 0 && <p className="mt-1.5 text-center text-xs text-sting">{error}</p>}
+    </form>
   )
 }
 
@@ -134,6 +198,7 @@ export function Focus() {
           <Bee size={48} />
         </div>
         <DurationWheel value={minutes} onChange={setMinutes} />
+        <ExactTime value={minutes} onSet={setMinutes} />
 
         <SelectField label="Focus on" className="mt-4" value={taskId} onChange={(e) => setTaskId(e.target.value)}>
           <option value="">No task</option>

@@ -102,7 +102,9 @@ export function Home() {
         </ul>
       ) : (
         <p className="rounded-card border border-dashed border-line px-4 py-5 text-base text-bark">
-          Nothing due {dayName}. Use the + button to add a task.
+          Nothing due {dayName}.
+          <br />
+          Use the + button to add a task.
         </p>
       )}
 

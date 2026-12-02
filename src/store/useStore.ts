@@ -29,6 +29,7 @@ interface Actions {
   updateUser: (patch: Partial<User>) => void
 
   addSemester: (s: Omit<Semester, 'id'>) => string
+  updateSemester: (id: string, patch: Partial<Semester>) => void
   addSubject: (s: Omit<Subject, 'id'>) => string
 
   addTask: (t: Omit<Task, 'id' | 'done' | 'focusMinutes'>) => string
@@ -70,6 +71,8 @@ export const useStore = create<DataState & Actions>()(
         set((s) => ({ semesters: [{ ...sem, id }, ...s.semesters] }))
         return id
       },
+      updateSemester: (id, patch) =>
+        set((s) => ({ semesters: s.semesters.map((x) => (x.id === id ? { ...x, ...patch } : x)) })),
       addSubject: (sub) => {
         const id = uid('sub')
         set((s) => ({ subjects: [...s.subjects, { ...sub, id }] }))

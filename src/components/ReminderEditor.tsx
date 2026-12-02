@@ -13,7 +13,7 @@ export function ReminderEditor({ value, onChange }: { value: Reminder[]; onChang
       <ul className="flex flex-col gap-2">
         {value.map((r, i) => (
           <li key={i} className="flex items-center gap-2 rounded-control border-2 border-line bg-wax py-1 pl-3 pr-1">
-            <BellSimple size={18} className="shrink-0 text-bark" aria-hidden />
+            <BellSimple size={18} weight="fill" className="shrink-0 text-bark" aria-hidden />
             <label className="sr-only" htmlFor={`rem-amt-${i}`}>
               Reminder {i + 1} amount
             </label>

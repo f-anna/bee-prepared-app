@@ -5,7 +5,9 @@ import { Skep } from '../components/hive/Skep'
 import { ScreenHeader } from '../components/layout/ScreenHeader'
 import { cx, SectionTitle } from '../components/ui/controls'
 import type { Semester } from '../data/types'
-import { inSemester, semesterWeek } from '../lib/model'
+import { PeriodEditor } from '../components/PeriodEditor'
+import { PERIOD_KINDS } from '../data/types'
+import { inSemester, periodOn, semesterWeek } from '../lib/model'
 import { useCurrentSemester, useHive } from '../lib/selectors'
 import { meadow } from '../lib/theme'
 import { useStore } from '../store/useStore'
@@ -72,6 +74,7 @@ export function Hives() {
 export function Hive() {
   const { id } = useParams()
   const semester = useStore((s) => s.semesters.find((x) => x.id === id))
+  const updateSemester = useStore((s) => s.updateSemester)
   const { groups, progress, subjects } = useHive(id)
   if (!semester) return <NotFound />
 
@@ -85,7 +88,7 @@ export function Hive() {
       <div className="px-5">
         <h1 className="text-2xl font-bold">{semester.name} hive</h1>
         <p className="mt-1 text-base text-bark">
-          {week ? `Week ${week} of ${totalWeeks}` : range(semester)}
+          {week ? `Week ${week} of ${totalWeeks}, ${PERIOD_KINDS.find((k) => k.id === periodOn(semester, today))?.label.toLowerCase()}` : range(semester)}
         </p>
 
         <div className="mt-4 flex items-center gap-5">
@@ -137,6 +140,14 @@ export function Hive() {
             )
           })}
         </ul>
+
+        <SectionTitle>Periods</SectionTitle>
+        <PeriodEditor
+          value={semester.periods ?? []}
+          onChange={(periods) => updateSemester(semester.id, { periods })}
+          semStart={semester.start}
+          semEnd={semester.end}
+        />
       </div>
     </div>
   )

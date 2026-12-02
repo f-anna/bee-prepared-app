@@ -99,7 +99,7 @@ export function TaskRow({ task, showDate = false, hideSubject = false }: { task:
         <div className="flex shrink-0 flex-col items-end gap-1">
           <Chip>{typeLabel}</Chip>
           {task.reminders && task.reminders.length > 0 && (
-            <Bell size={14} className="text-bark" aria-label="Custom reminders" />
+            <Bell size={14} weight="fill" className="text-bark" aria-label="Custom reminders" />
           )}
         </div>
       </Link>

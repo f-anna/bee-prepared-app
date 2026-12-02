@@ -1,4 +1,4 @@
-import { CaretLeft, CaretRight, ChalkboardTeacher, ListChecks } from '@phosphor-icons/react'
+import { CaretDown, CaretLeft, CaretRight, ChalkboardTeacher, ListChecks } from '@phosphor-icons/react'
 import {
   addDays,
   addMonths,
@@ -19,7 +19,7 @@ import { Link } from 'react-router'
 import { TaskRow } from '../components/TaskRow'
 import { IconButton, Segmented, cx } from '../components/ui/controls'
 import { CLASS_TYPES, TASK_TYPES, type CalendarView } from '../data/types'
-import { classOccursOn, endTime, inSemester, minutesOf, semesterWeek, tasksOn } from '../lib/model'
+import { classOccursOn, endTime, minutesOf, periodOn, tasksOn, teachingWeek } from '../lib/model'
 import { useCurrentSemester } from '../lib/selectors'
 import { meadow } from '../lib/theme'
 import { useStore } from '../store/useStore'
@@ -41,7 +41,8 @@ export function Calendar() {
   const step = (dir: 1 | -1) =>
     setCursor((c) => (view === 'day' ? addDays(c, dir) : view === 'week' ? addWeeks(c, dir) : addMonths(c, dir)))
 
-  const week = semester && inSemester(semester, cursor) ? semesterWeek(semester, cursor) : null
+  const period = semester ? periodOn(semester, cursor) : null
+  const week = semester && period === 'study' ? teachingWeek(semester, cursor) : null
 
   const days = useMemo(() => {
     if (view === 'day') return [cursor]
@@ -56,7 +57,7 @@ export function Calendar() {
     <div className="flex flex-col pt-[max(1rem,env(safe-area-inset-top))]">
       <div className="px-5">
         <div className="flex items-center justify-between gap-2 pt-2">
-          <h1 className="whitespace-nowrap text-2xl font-bold">{format(cursor, 'MMM yyyy')}</h1>
+          <DateJump value={cursor} onPick={setCursor} />
           {/* tasks / classes toggle from the wireframe, as two clear icon+label options */}
           <Segmented<Layer>
             label="Show in calendar"
@@ -73,8 +74,12 @@ export function Calendar() {
           {week ? (
             <>
               <span>Week {week}</span>
-              <span className="rounded-md bg-propolis px-2 py-0.5 text-xs font-bold text-wax">{week % 2 ? 'Odd' : 'Even'}</span>
+              <span className="rounded-md bg-propolis px-2 py-0.5 text-xs font-bold text-wax">Study · {week % 2 ? 'Odd' : 'Even'}</span>
             </>
+          ) : period === 'break' ? (
+            <span className="rounded-md bg-comb-strong px-2 py-0.5 text-xs font-bold text-propolis">Break</span>
+          ) : period === 'exam' ? (
+            <span className="rounded-md bg-honey px-2 py-0.5 text-xs font-bold text-on-honey">Exam period</span>
           ) : (
             <span>Outside the semester</span>
           )}
@@ -126,6 +131,45 @@ export function Calendar() {
         <TimeGrid days={days} layer={layer} onPickDay={(d) => { setCursor(d); setView('day') }} />
       )}
     </div>
+  )
+}
+
+/* ---------------------------------------------------------------- jump to a date */
+
+/** The month title doubles as a date picker, so far-off dates are one tap away. */
+function DateJump({ value, onPick }: { value: Date; onPick: (d: Date) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  const open = () => {
+    const el = input.current
+    if (!el) return
+    try {
+      el.showPicker()
+    } catch {
+      el.focus()
+      el.click()
+    }
+  }
+  return (
+    <h1 className="relative">
+      <button
+        type="button"
+        onClick={open}
+        className="-mx-1 flex items-center gap-0.5 whitespace-nowrap rounded-control px-1 py-1 text-[1.375rem] font-bold hover:bg-comb"
+        aria-label={`${format(value, 'MMMM yyyy')}. Choose a date`}
+      >
+        {format(value, 'MMM yyyy')}
+        <CaretDown size={14} weight="bold" className="shrink-0 text-bark" aria-hidden />
+      </button>
+      <input
+        ref={input}
+        type="date"
+        tabIndex={-1}
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-0 h-px w-px opacity-0"
+        value={format(value, 'yyyy-MM-dd')}
+        onChange={(e) => e.target.value && onPick(startOfDay(parseISO(e.target.value)))}
+      />
+    </h1>
   )
 }
 

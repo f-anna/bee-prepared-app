@@ -32,6 +32,12 @@
   --sage: #d5ebcf;     --sage-ink: #3f7a34;
   --poppy: #f9d4c8;    --poppy-ink: #b1462a;
   --apricot: #fbe0b8;  --apricot-ink: #9a5f10;
+  --mint: #cdeee6;     --mint-ink: #1f7a6a;
+  --iris: #d8dcf7;     --iris-ink: #3f4fb0;
+  --rose: #f7cfd3;     --rose-ink: #b02a3c;
+  --moss: #e3e8c4;     --moss-ink: #5d6b1c;
+  --hazel: #ead9c9;    --hazel-ink: #7a4e2a;
+  --stone: #e0e0dc;    --stone-ink: #5c5f63;
 }
 
 [data-theme="dark"] {
@@ -58,6 +64,12 @@
   --sage: #2f4a2a;     --sage-ink: #9fd391;
   --poppy: #5e2f22;    --poppy-ink: #f5a08a;
   --apricot: #5a3e1c;  --apricot-ink: #f2bf73;
+  --mint: #1f4842;     --mint-ink: #85d8c6;
+  --iris: #2e3563;     --iris-ink: #a9b4f2;
+  --rose: #5c2329;     --rose-ink: #f297a2;
+  --moss: #3d4320;     --moss-ink: #c7d388;
+  --hazel: #4a3526;    --hazel-ink: #dcb48f;
+  --stone: #3b3d40;    --stone-ink: #c3c6ca;
 }
 
 @theme inline {
@@ -144,6 +156,73 @@ button {
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* dropdown lists: themed where the browser allows styling the open list
+   (Chromium's customizable select). Elsewhere the native list is kept.
+   Unlayered, so it wins over Tailwind's appearance-none on the fields. */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  /* the fields draw their own caret */
+  select::picker-icon {
+    display: none;
+  }
+  ::picker(select) {
+    margin-block: 10px;
+    padding: 6px;
+    min-width: max(anchor-size(width), 12rem);
+    max-height: min(20rem, 60dvh);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    background: var(--wax);
+    color: var(--propolis);
+    box-shadow: var(--shadow-float);
+    transition: opacity 150ms ease, translate 150ms ease, display 150ms allow-discrete, overlay 150ms allow-discrete;
+  }
+  select:not(:open)::picker(select) {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: var(--text-base);
+    color: var(--propolis);
+    cursor: pointer;
+  }
+  select option:hover,
+  select option:focus-visible {
+    background: var(--comb);
+    outline: none;
+    box-shadow: none;
+  }
+  select option:checked {
+    background: var(--honey);
+    color: var(--color-on-honey);
+    font-weight: 700;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+  select option:disabled {
+    color: var(--bark);
+    background: none;
+    cursor: default;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

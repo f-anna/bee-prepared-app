@@ -2,11 +2,12 @@ import { Check } from '@phosphor-icons/react'
 import { addWeeks, format } from 'date-fns'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { CLASS_TYPES, MEADOW, REPEATS, TASK_TYPES, type ClassType, type MeadowColor, type Reminder, type Repeat, type TaskType } from '../../data/types'
-import { formatMinutes, remindersLabel } from '../../lib/model'
+import { CLASS_TYPES, MEADOW, REPEATS, TASK_TYPES, type ClassType, type MeadowColor, type Reminder, type Repeat, type SemesterPeriod, type TaskType } from '../../data/types'
+import { formatMinutes, periodError, remindersLabel } from '../../lib/model'
 import { useCurrentSemester } from '../../lib/selectors'
 import { meadow } from '../../lib/theme'
 import { useStore, useUi, type AddContext } from '../../store/useStore'
+import { PeriodEditor } from '../PeriodEditor'
 import { ReminderEditor } from '../ReminderEditor'
 import { Button, cx, Segmented, SelectField, Switch, TextField } from '../ui/controls'
 import { Sheet } from '../ui/overlays'
@@ -367,14 +368,16 @@ function SemesterForm() {
   const [name, setName] = useState('')
   const [start, setStart] = useState(format(new Date(), 'yyyy-MM-dd'))
   const [end, setEnd] = useState(format(addWeeks(new Date(), 15), 'yyyy-MM-dd'))
+  const [periods, setPeriods] = useState<SemesterPeriod[]>([])
   const [tried, setTried] = useState(false)
   const order = end > start
+  const periodsOk = periods.every((p) => !periodError(p, start, end))
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     setTried(true)
-    if (!name.trim() || !order) return
-    const id = addSemester({ name: name.trim(), start, end })
+    if (!name.trim() || !order || !periodsOk) return
+    const id = addSemester({ name: name.trim(), start, end, periods })
     showToast('Semester added')
     close()
     navigate(`/hives/${id}`)
@@ -400,6 +403,10 @@ function SemesterForm() {
           error={tried && !order ? 'Must be after the first day.' : undefined}
         />
       </div>
+      <fieldset className="mt-1">
+        <legend className="mb-2 px-1 text-base font-bold">Periods</legend>
+        <PeriodEditor value={periods} onChange={setPeriods} semStart={start} semEnd={end} showErrors={tried} />
+      </fieldset>
       <p className={cx('px-1 text-sm text-bark')}>A new hive starts empty. Add subjects to build its blocks.</p>
       <Button type="submit" block className="mt-2">
         Add semester

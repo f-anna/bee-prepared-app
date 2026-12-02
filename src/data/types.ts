@@ -1,4 +1,6 @@
-export type MeadowColor = 'clover' | 'lavender' | 'sky' | 'sage' | 'poppy' | 'apricot'
+export type MeadowColor =
+  | 'clover' | 'lavender' | 'sky' | 'sage' | 'poppy' | 'apricot'
+  | 'mint' | 'iris' | 'rose' | 'moss' | 'hazel' | 'stone'
 
 export const MEADOW: { id: MeadowColor; label: string }[] = [
   { id: 'sky', label: 'Cornflower' },
@@ -7,11 +9,33 @@ export const MEADOW: { id: MeadowColor; label: string }[] = [
   { id: 'clover', label: 'Clover' },
   { id: 'lavender', label: 'Lavender' },
   { id: 'poppy', label: 'Poppy' },
+  { id: 'mint', label: 'Mint' },
+  { id: 'iris', label: 'Iris' },
+  { id: 'rose', label: 'Rose' },
+  { id: 'moss', label: 'Moss' },
+  { id: 'hazel', label: 'Hazel' },
+  { id: 'stone', label: 'Stone' },
 ]
 
 export interface User {
   name: string
   email: string
+}
+
+export type PeriodKind = 'study' | 'break' | 'exam'
+
+export const PERIOD_KINDS: { id: PeriodKind; label: string }[] = [
+  { id: 'study', label: 'Study period' },
+  { id: 'break', label: 'Break' },
+  { id: 'exam', label: 'Exam period' },
+]
+
+export interface SemesterPeriod {
+  kind: PeriodKind
+  /** ISO date (yyyy-MM-dd), inclusive */
+  start: string
+  /** ISO date (yyyy-MM-dd), inclusive */
+  end: string
 }
 
 export interface Semester {
@@ -21,6 +45,8 @@ export interface Semester {
   start: string
   /** ISO date (yyyy-MM-dd) */
   end: string
+  /** Days not covered by a period count as study period. Missing on older saves. */
+  periods?: SemesterPeriod[]
 }
 
 export interface Subject {

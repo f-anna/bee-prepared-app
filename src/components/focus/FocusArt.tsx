@@ -17,7 +17,6 @@ export function FlowerRing({ progress, running, size = 300, children }: { progre
   const rad = (angle * Math.PI) / 180
   const bx = 150 + R * Math.cos(rad)
   const by = 150 + R * Math.sin(rad)
-  const heading = (((angle + 90) % 360) + 360) % 360
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
@@ -36,10 +35,11 @@ export function FlowerRing({ progress, running, size = 300, children }: { progre
           strokeDashoffset={C * (1 - p)}
           transform="rotate(-90 150 150)"
         />
-        {/* petals: each one fills once the timer passes it */}
+        {/* petals: offset half a step so the bee starts in a gap,
+            and each one fills as soon as the bee arrives at it */}
         {Array.from({ length: PETALS }, (_, i) => {
-          const a = (360 / PETALS) * i
-          const filled = p >= (i + 1) / PETALS
+          const a = (360 / PETALS) * (i + 0.5)
+          const filled = p > i / PETALS
           return (
             <ellipse
               key={i}
@@ -70,10 +70,7 @@ export function FlowerRing({ progress, running, size = 300, children }: { progre
         animate={running && !reduce ? { y: [0, -4, 0] } : { y: 0 }}
         transition={running && !reduce ? { duration: 0.6, repeat: Infinity, ease: 'easeInOut' } : undefined}
       >
-        {/* face along the track, but never fly upside down */}
-        <div style={{ transform: `rotate(${heading}deg)${heading > 90 && heading < 270 ? ' scaleY(-1)' : ''}` }}>
-          <Bee size={size * 0.2} />
-        </div>
+        <Bee size={size * 0.2} />
       </motion.div>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>

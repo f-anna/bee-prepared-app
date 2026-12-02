@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { Bee } from '../components/focus/Bee'
-import { LogoPlaceholder } from '../components/LogoPlaceholder'
+import { Logo } from '../components/Logo'
 import { useStore } from '../store/useStore'
 
 /** Module-level flag: the splash plays once per page load. */
@@ -36,7 +36,7 @@ export function Splash() {
         Prepared
       </h1>
       <div className="relative">
-        <LogoPlaceholder size={132} />
+        <Logo size={132} />
         {/* the one orchestrated moment: a bee loops in and lands on the comb */}
         <motion.div
           className="absolute -right-6 -top-8"

@@ -31,7 +31,7 @@ Yellow and brown, as the brief asks. Every color is a token in `src/index.css` w
 | sting | `#B3261E` | `#FF8A80` | destructive actions, overdue |
 
 - Honey is used only as a fill. It is never used for text on light backgrounds, because it would be unreadable there.
-- Subjects use a separate "meadow" palette (cornflower, sage, apricot, clover, lavender, poppy), so subject colors never compete with the honey progress color.
+- Subjects use a separate "meadow" palette of 12 colours (cornflower, sage, apricot, clover, lavender, poppy, mint, iris, rose, moss, hazel, stone), so subject colors never compete with the honey progress color.
 - All text/background pairs meet WCAG AA (4.5:1) in both themes. The lowest is bark on comb-strong at 4.97:1.
 
 ## Typography
@@ -74,7 +74,7 @@ Yellow and brown, as the brief asks. Every color is a token in `src/index.css` w
 - Theme: Light or Dark, chosen in Profile. On first launch the app follows the device's setting.
 
 ## Placeholder
-The logo (`src/components/LogoPlaceholder.tsx`, `public/favicon.svg`) is a placeholder hexagon with a bee. Replace it when the real logo exists.
+The logo is `public/logo.png`, shown by `src/components/Logo.tsx`. The favicon (`public/favicon.png`), the iOS home-screen icon (`public/apple-touch-icon.png`) and the PWA icons (`public/icon-192.png`, `public/logo.png`) are cropped from it.
 
 ## Stack
 Vite, React 19, TypeScript, Tailwind CSS 4, React Router, Motion, Phosphor icons, Zustand (localStorage persistence), date-fns, vite-plugin-pwa.

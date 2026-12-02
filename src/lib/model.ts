@@ -1,4 +1,6 @@
 import {
+  addDays,
+  addWeeks,
   differenceInCalendarDays,
   format,
   getISODay,
@@ -7,7 +9,7 @@ import {
   startOfDay,
   subDays,
 } from 'date-fns'
-import type { ClassSession, FocusSession, Reminder, Semester, Task } from '../data/types'
+import type { ClassSession, FocusSession, PeriodKind, Reminder, Semester, SemesterPeriod, Task } from '../data/types'
 
 /* ---------------------------------------------------------------- semesters */
 
@@ -28,13 +30,45 @@ export function inSemester(semester: Semester, date: Date) {
   return parseISO(semester.start) <= d && d <= parseISO(semester.end)
 }
 
+/** Which period a day falls in; null outside the semester. Uncovered days are study period. */
+export function periodOn(semester: Semester, date: Date): PeriodKind | null {
+  if (!inSemester(semester, date)) return null
+  const d = format(date, 'yyyy-MM-dd')
+  return semester.periods?.find((p) => p.start <= d && d <= p.end)?.kind ?? 'study'
+}
+
+/** Problem with one period, or undefined when it is fine. */
+export function periodError(p: SemesterPeriod, semStart: string, semEnd: string) {
+  if (!p.start || !p.end) return 'Choose both dates.'
+  if (p.end < p.start) return 'The last day must be on or after the first day.'
+  if (p.start < semStart || p.end > semEnd) return 'Must fall inside the semester.'
+  return undefined
+}
+
+/**
+ * Teaching week number: counts only weeks that are study period, so a break
+ * doesn't flip the odd/even pattern. A week counts as study when any of its
+ * weekdays (Mon to Fri) is study period. Null outside the semester or outside study period.
+ */
+export function teachingWeek(semester: Semester, date: Date) {
+  if (periodOn(semester, date) !== 'study') return null
+  const isStudyWeek = (weekStart: Date) =>
+    [0, 1, 2, 3, 4].some((i) => periodOn(semester, addDays(weekStart, i)) === 'study')
+  const start = parseISO(semester.start)
+  const weeks = semesterWeek(semester, date)
+  let n = 0
+  for (let w = 0; w < weeks; w++) if (isStudyWeek(addWeeks(start, w))) n++
+  return Math.max(1, n)
+}
+
 /* ---------------------------------------------------------------- classes */
 
 export function classOccursOn(cls: ClassSession, date: Date, semester: Semester | undefined) {
-  if (!semester || !inSemester(semester, date)) return false
-  if (getISODay(date) !== cls.weekday) return false
+  if (!semester || getISODay(date) !== cls.weekday) return false
+  const week = teachingWeek(semester, date)
+  if (week === null) return false // outside the semester, a break or the exam period
   if (cls.repeat === 'weekly') return true
-  const odd = semesterWeek(semester, date) % 2 === 1
+  const odd = week % 2 === 1
   return cls.repeat === 'odd' ? odd : !odd
 }
 

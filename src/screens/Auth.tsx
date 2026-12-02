@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { LogoPlaceholder } from '../components/LogoPlaceholder'
+import { Logo } from '../components/Logo'
 import { Button, TextField } from '../components/ui/controls'
 import { useStore, useUi } from '../store/useStore'
 import { splashSeen } from './Splash'
@@ -11,7 +11,7 @@ function AuthLayout({ title, children, footer }: { title: string; children: Reac
   return (
     <div className="no-scrollbar flex flex-1 flex-col overflow-y-auto px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))]">
       <div className="flex items-center gap-3">
-        <LogoPlaceholder size={44} />
+        <Logo size={44} />
         <span className="font-brand text-xl text-propolis">Bee Prepared</span>
       </div>
       <h1 className="mt-10 text-2xl font-bold">{title}</h1>
