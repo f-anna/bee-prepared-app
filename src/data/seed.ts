@@ -173,8 +173,10 @@ export function createSeed(now = new Date()): SeedData {
     ),
   ]
 
-  // Weekly timetable, laid out relative to today's weekday so today always has classes.
-  const wd = (offset: number) => ((getISODay(today) - 1 + offset) % 7) + 1
+  // Weekly timetable on Monday to Friday only. It starts from today's weekday so a
+  // weekday always has classes; on a weekend it starts from Monday.
+  const firstDay = getISODay(today) <= 5 ? getISODay(today) : 1
+  const wd = (offset: number) => ((firstDay - 1 + offset) % 5) + 1
   let c = 0
   const cls = (
     subjectId: string,

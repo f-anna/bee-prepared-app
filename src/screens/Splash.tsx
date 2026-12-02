@@ -44,7 +44,7 @@ export function Splash() {
           animate={{ x: [ -220, 40, -60, 0 ], y: [160, 40, -40, 0], rotate: [-20, 10, -8, 0], opacity: 1 }}
           transition={{ duration: 1.6, ease: 'easeInOut', times: [0, 0.4, 0.75, 1] }}
         >
-          <Bee size={52} />
+          <Bee size={52} variant="flying" />
         </motion.div>
       </div>
       <p className="absolute bottom-10 text-sm font-medium">Plan your semester one cell at a time</p>

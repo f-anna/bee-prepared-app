@@ -43,11 +43,11 @@ export function PeriodEditor({
         {value.map((p, i) => {
           const error = showErrors ? periodError(p, semStart, semEnd) : undefined
           return (
-            <li key={i} className="rounded-card border-2 border-line bg-wax p-2">
-              <div className="flex items-center gap-1">
+            <li key={i} className="flex flex-col gap-2 rounded-card border-2 border-line bg-wax p-3">
+              <div className="flex items-center gap-2">
                 <SelectField
                   label={`Period ${i + 1}`}
-                  className="flex-1 border-0 px-2"
+                  className="flex-1"
                   value={p.kind}
                   onChange={(e) => set(i, { kind: e.target.value as PeriodKind })}
                 >
@@ -65,7 +65,7 @@ export function PeriodEditor({
                 <TextField label="First day" type="date" min={semStart} max={semEnd} value={p.start} onChange={(e) => set(i, { start: e.target.value })} />
                 <TextField label="Last day" type="date" min={semStart} max={semEnd} value={p.end} onChange={(e) => set(i, { end: e.target.value })} />
               </div>
-              {error && <p className="mt-1.5 px-1 text-xs text-sting">{error}</p>}
+              {error && <p className="px-1 text-xs text-sting">{error}</p>}
             </li>
           )
         })}

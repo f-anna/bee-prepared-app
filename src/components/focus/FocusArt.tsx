@@ -70,7 +70,7 @@ export function FlowerRing({ progress, running, size = 300, children }: { progre
         animate={running && !reduce ? { y: [0, -4, 0] } : { y: 0 }}
         transition={running && !reduce ? { duration: 0.6, repeat: Infinity, ease: 'easeInOut' } : undefined}
       >
-        <Bee size={size * 0.2} />
+        <Bee size={size * 0.2} variant="flying" />
       </motion.div>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
